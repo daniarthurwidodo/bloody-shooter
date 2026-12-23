@@ -142,6 +142,7 @@ Why these values: the Compatibility renderer clips bright values, so energies ar
 | End-to-end tests | GdUnit4Net 5.1.0-rc7 in `tests/e2e`, runs the real level in Godot |
 | Scene validation | Godot Doctor 2.2.0, suite at `tools/godot_doctor/project_suite.tres`, update check disabled |
 | Agent access | Godot-MCP 0.47.0, local mode only with token auth, port 48080 (see AGENTS.md) |
+| 3D asset tooling | Blender 5.2 LTS driven through MCP for Blender 2.7.0, localhost:9876, telemetry off (see AGENTS.md) |
 
 Commands are in [AGENTS.md](../../AGENTS.md).
 

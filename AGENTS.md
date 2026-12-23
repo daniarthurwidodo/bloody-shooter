@@ -18,6 +18,7 @@ Also read [memory.md](memory.md) for environment facts and gotchas.
 - Godot 4.8, C# (.NET 10), GL Compatibility renderer, Jolt Physics.
 - Targets: Windows, macOS (keyboard + mouse, gamepad). Mobile-ready (touch HUD); Android/iOS export not configured yet.
 - Godot editor binary is not on `PATH`. Path is in `memory.md`.
+- Blender 5.2 LTS (3D assets) is driven by agents through MCP, see "Blender MCP" below.
 - On macOS the editor's Build/Play button uses `/usr/local/share/dotnet/dotnet`, which has no .NET 10 SDK on this machine (no admin access to add it). Do not tell the user to press Play in the editor. Run `tools/play.sh` instead: it builds with `~/.dotnet` and launches the game. `tools/editor-sandboxed.sh` opens the editor with the system dotnet hidden so the editor's own Play button builds with .NET 10 (verified, see `memory.md`). Quit any other editor first. Details in `memory.md`.
 
 ## Commands
@@ -105,6 +106,18 @@ For pure logic: write the test in `tests/unit` first, run it and see it fail, th
 - Do not switch the dock to Cloud mode or sign in to ai-game.dev without asking the user: scene data would pass through a third-party relay.
 - The server has no auth if the token is removed. Keep `GODOT_MCP_AUTH_OPTION=token`.
 - Do not edit `addons/godot_mcp`.
+
+## Blender MCP (agent access to Blender)
+
+Agents control Blender through the `blender` server in `.mcp.json`: [MCP for Blender](https://github.com/ahujasid/mcp-for-blender) 2.7.0 (GPL-3.0, version pinned because the addon code was audited at this version). It reads and edits the open scene, runs Python in Blender (`execute_blender_code`), looks at the viewport and imports assets. Use it to make or change 3D assets, then export glTF for Godot.
+
+- Needs Blender open with the addon server running. The addon is enabled in the user's Blender preferences and starts its server on `localhost:9876` when Blender opens. Check: sidebar (`N`) > **MCP for Blender** tab.
+- Claude Code loads the `blender` server at startup. After changing `.mcp.json`, restart Claude Code, then approve the server when asked.
+- Fresh machine: install `uv`, run `BLENDERMCP_ADDONS_DIR="$HOME/Library/Application Support/Blender/<version>/scripts/addons" uvx --from mcp-for-blender==2.7.0 mcp-for-blender install-addon` (the folder must exist, and the plain command finds nothing until Blender has run once), then enable **Interface: MCP for Blender** in Blender Preferences > Add-ons.
+- Launch Blender detached (`( blender & )`), or it dies when the agent's shell call ends.
+- `execute_blender_code` runs arbitrary Python with the user's rights and the socket has no auth. Ask the user to save the `.blend` first. Keep the addon's bind address on `localhost`.
+- Telemetry stays off: `.mcp.json` sets `DISABLE_TELEMETRY=true` and `BLENDERMCP_NO_UPDATE_CHECK=1`. Do not tick the telemetry consent box in the addon preferences.
+- Do not use the cloud tools (`generate_3d`, `generate_image`, `generate_video`, `generate_gaussian_world`, `render_cloud`, `rig_model`) or asset downloads (`search_assets`, `import_asset`) without asking the user. They send data to third-party services and need keys or a licence.
 
 ## Code conventions
 
