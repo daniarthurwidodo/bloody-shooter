@@ -25,7 +25,7 @@ The project also has a `.env` file (not committed) holding the local Godot MCP t
 
 Run with `tools/play.sh` (builds, then launches the game). Open the editor with `tools/play.sh --editor`. Main scene: `src/features/level/Level.tscn`.
 
-On macOS the editor's own Play button needs a .NET 10 SDK installed in `/usr/local/share/dotnet` (admin install). Without it, use the script. See `memory.md`.
+On macOS the editor's own Play button needs a .NET 10 SDK installed in `/usr/local/share/dotnet` (admin install). Without it, use the script, or open the editor with `tools/editor-sandboxed.sh` so Play works (it hides the system dotnet from the editor; quit any other open editor first). See `memory.md`.
 
 ## Controls
 

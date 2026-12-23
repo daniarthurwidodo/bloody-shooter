@@ -18,7 +18,7 @@ Also read [memory.md](memory.md) for environment facts and gotchas.
 - Godot 4.8, C# (.NET 10), GL Compatibility renderer, Jolt Physics.
 - Targets: Windows, macOS (keyboard + mouse, gamepad). Mobile-ready (touch HUD); Android/iOS export not configured yet.
 - Godot editor binary is not on `PATH`. Path is in `memory.md`.
-- On macOS the editor's Build/Play button uses `/usr/local/share/dotnet/dotnet`, which has no .NET 10 SDK on this machine (no admin access to add it). Do not tell the user to press Play in the editor. Run `tools/play.sh` instead: it builds with `~/.dotnet` and launches the game. Details in `memory.md`.
+- On macOS the editor's Build/Play button uses `/usr/local/share/dotnet/dotnet`, which has no .NET 10 SDK on this machine (no admin access to add it). Do not tell the user to press Play in the editor. Run `tools/play.sh` instead: it builds with `~/.dotnet` and launches the game. `tools/editor-sandboxed.sh` opens the editor with the system dotnet hidden so the editor's own Play button builds with .NET 10 (verified, see `memory.md`). Quit any other editor first. Details in `memory.md`.
 
 ## Commands
 
