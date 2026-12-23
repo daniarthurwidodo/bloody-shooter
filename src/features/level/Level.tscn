@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/level/LevelRoot.cs" id="1_level"]
+[ext_resource type="PackedScene" path="res://src/features/lighting/Lighting.tscn" id="2_lighting"]
+[ext_resource type="PackedScene" path="res://src/features/player/Player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://src/features/camera/CameraRig.tscn" id="4_rig"]
+[ext_resource type="PackedScene" path="res://src/features/hud/TouchHud.tscn" id="5_hud"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground"]
+albedo_color = Color(0.45, 0.8, 0.3, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_block_yellow"]
+albedo_color = Color(0.98, 0.78, 0.2, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_block_purple"]
+albedo_color = Color(0.62, 0.38, 0.92, 1)
+roughness = 0.8
+
+[sub_resource type="BoxShape3D" id="Shape_ground"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxMesh" id="Mesh_ground"]
+material = SubResource("Mat_ground")
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxShape3D" id="Shape_block"]
+size = Vector3(2, 2, 2)
+
+[sub_resource type="BoxMesh" id="Mesh_block_yellow"]
+material = SubResource("Mat_block_yellow")
+size = Vector3(2, 2, 2)
+
+[sub_resource type="BoxMesh" id="Mesh_block_purple"]
+material = SubResource("Mat_block_purple")
+size = Vector3(2, 2, 2)
+
+[node name="Level" type="Node3D" node_paths=PackedStringArray("Rig", "Hud")]
+script = ExtResource("1_level")
+Rig = NodePath("CameraRig")
+Hud = NodePath("TouchHud")
+
+[node name="Lighting" parent="." instance=ExtResource("2_lighting")]
+
+[node name="Ground" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("Shape_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("Mesh_ground")
+
+[node name="BlockA" type="StaticBody3D" parent="."]
+position = Vector3(5, 1, -4)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BlockA"]
+shape = SubResource("Shape_block")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="BlockA"]
+mesh = SubResource("Mesh_block_yellow")
+
+[node name="BlockB" type="StaticBody3D" parent="."]
+position = Vector3(-6, 1, -8)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BlockB"]
+shape = SubResource("Shape_block")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="BlockB"]
+mesh = SubResource("Mesh_block_purple")
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector3(0, 0.5, 0)
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("Target") instance=ExtResource("4_rig")]
+Target = NodePath("../Player")
+
+[node name="TouchHud" parent="." instance=ExtResource("5_hud")]

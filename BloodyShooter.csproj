@@ -1,0 +1,38 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>BloodyShooter</RootNamespace>
+    <AssemblyName>BloodyShooter</AssemblyName>
+    <Nullable>enable</Nullable>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <NoWarn>NU1605</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="tests/unit/**" />
+  </ItemGroup>
+  <!-- e2e tests (GdUnit4Net) stay out of exported game builds -->
+  <ItemGroup Condition="'$(Configuration)' != 'ExportDebug' and '$(Configuration)' != 'ExportRelease'">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="gdUnit4.api" Version="5.1.0-rc7" />
+    <PackageReference Include="gdUnit4.test.adapter" Version="3.2.0" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Configuration)' == 'ExportDebug' or '$(Configuration)' == 'ExportRelease'">
+    <Compile Remove="tests/**" />
+  </ItemGroup>
+  <!-- Godot-MCP addon (versions pinned to addons/godot_mcp/nuget-deps.json) -->
+  <ItemGroup>
+    <PackageReference Include="com.IvanMurzak.McpPlugin" Version="9.1.1" />
+    <PackageReference Include="com.IvanMurzak.McpPlugin.Rql" Version="9.1.1" />
+    <PackageReference Include="com.IvanMurzak.Rql" Version="0.6.1" />
+  </ItemGroup>
+  <!-- Editor-only: exported games ship no Roslyn. -->
+  <ItemGroup Condition="'$(Configuration)' != 'ExportDebug' and '$(Configuration)' != 'ExportRelease'">
+    <PackageReference Include="com.IvanMurzak.CodeExec" Version="0.5.1" />
+    <PackageReference Include="com.IvanMurzak.CodeExec.Roslyn" Version="0.5.1" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.12.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="addons/godot_mcp/extensions.catalog.json" LogicalName="Godot-MCP.extensions.catalog.json" Condition="Exists('addons/godot_mcp/extensions.catalog.json')" />
+  </ItemGroup>
+</Project>

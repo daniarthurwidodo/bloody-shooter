@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
+sky_top_color = Color(0.25, 0.55, 0.95, 1)
+sky_horizon_color = Color(0.75, 0.88, 1, 1)
+ground_bottom_color = Color(0.5, 0.62, 0.72, 1)
+ground_horizon_color = Color(0.75, 0.88, 1, 1)
+
+[sub_resource type="Sky" id="Sky_main"]
+sky_material = SubResource("Sky_material")
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 2
+sky = SubResource("Sky_main")
+ambient_light_source = 3
+ambient_light_energy = 0.4
+tonemap_mode = 0
+glow_enabled = true
+glow_intensity = 0.2
+fog_enabled = true
+fog_light_color = Color(0.75, 0.88, 1, 1)
+fog_density = 0.004
+fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.15
+
+[node name="Lighting" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-50, 35, 0)
+light_color = Color(1, 0.95, 0.85, 1)
+light_energy = 0.8
+shadow_enabled = true
+shadow_blur = 2.0
+directional_shadow_max_distance = 60.0
+
+[node name="Fill" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-25, -145, 0)
+light_color = Color(0.6, 0.75, 1, 1)
+light_energy = 0.3
+sky_mode = 1
