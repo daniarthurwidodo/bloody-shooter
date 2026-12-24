@@ -1,5 +1,6 @@
 using System;
 using BloodyShooter.Features.Player;
+using BloodyShooter.Tests;
 using Xunit;
 
 namespace BloodyShooter.Unit;
@@ -21,6 +22,7 @@ public class WalkCycleTests
     }
 
     [Fact]
+    [Criterion("AC-ANM-01")]
     public void Idle_HasNoSwing()
     {
         var cycle = CreateCycle();
@@ -30,6 +32,7 @@ public class WalkCycleTests
     }
 
     [Fact]
+    [Criterion("AC-ANM-02")]
     public void Walking_SwingStaysWithinMaxAndReachesIt()
     {
         var cycle = CreateCycle();
@@ -44,6 +47,7 @@ public class WalkCycleTests
     }
 
     [Fact]
+    [Criterion("AC-ANM-02")]
     public void Walking_SlowerSpeedSwingsLess()
     {
         var slow = CreateCycle();
@@ -60,6 +64,7 @@ public class WalkCycleTests
     }
 
     [Fact]
+    [Criterion("AC-ANM-03")]
     public void Walking_ArmsSwingOppositeToLegs()
     {
         var cycle = CreateCycle();
@@ -68,6 +73,7 @@ public class WalkCycleTests
     }
 
     [Fact]
+    [Criterion("AC-ANM-04")]
     public void Stopping_EasesBackToRest()
     {
         var cycle = CreateCycle();
@@ -77,6 +83,7 @@ public class WalkCycleTests
     }
 
     [Fact]
+    [Criterion("AC-ANM-06")]
     public void Constructor_RejectsNonPositiveMaxSpeed()
     {
         Assert.Throws<ArgumentException>(() => new WalkCycle(MaxSwing, StrideRadiansPerMeter, 0f));
@@ -87,6 +94,7 @@ public class WalkCycleTests
     [InlineData(float.NaN, FrameSeconds)]
     [InlineData(1f, -FrameSeconds)]
     [InlineData(1f, float.PositiveInfinity)]
+    [Criterion("AC-ANM-06")]
     public void Advance_RejectsInvalidInput(float speed, float deltaSeconds)
     {
         var cycle = CreateCycle();
@@ -94,6 +102,7 @@ public class WalkCycleTests
     }
 
     [Fact]
+    [Criterion("AC-ANM-05")]
     public void Intensity_IsZeroWhenIdleAndFullAtMaxSpeed()
     {
         var cycle = CreateCycle();
@@ -103,6 +112,7 @@ public class WalkCycleTests
     }
 
     [Fact]
+    [Criterion("AC-ANM-05")]
     public void Bounce_StaysBetweenZeroAndOneAndIsZeroWhenIdle()
     {
         var cycle = CreateCycle();
@@ -114,5 +124,77 @@ public class WalkCycleTests
         }
         Run(cycle, 0f, OneSecondFrames);
         Assert.Equal(0f, cycle.Bounce, Tolerance);
+    }
+
+    [Fact]
+    [Criterion("AC-ANM-07")]
+    public void Idle_HasStraightKneesAndElbows()
+    {
+        var cycle = CreateCycle();
+        Run(cycle, 0f, OneSecondFrames);
+        Assert.Equal(0f, cycle.LeftKneeBend, Tolerance);
+        Assert.Equal(0f, cycle.RightKneeBend, Tolerance);
+        Assert.Equal(0f, cycle.ElbowBend, Tolerance);
+    }
+
+    [Fact]
+    [Criterion("AC-ANM-07")]
+    public void Running_KneesNeverBendForwardAndNeverExceedTheMaximum()
+    {
+        var cycle = CreateCycle();
+        var peak = 0f;
+        for (var frame = 0; frame < OneSecondFrames * 3; frame++)
+        {
+            cycle.Advance(MaxSpeed, FrameSeconds);
+            Assert.InRange(cycle.LeftKneeBend, 0f, WalkCycle.MaxKneeBendRadians + Tolerance);
+            Assert.InRange(cycle.RightKneeBend, 0f, WalkCycle.MaxKneeBendRadians + Tolerance);
+            peak = Math.Max(peak, cycle.LeftKneeBend);
+        }
+        Assert.True(peak > WalkCycle.MaxKneeBendRadians * 0.95f);
+    }
+
+    [Fact]
+    [Criterion("AC-ANM-07")]
+    public void Running_KneesPeakHalfACycleApart()
+    {
+        var cycle = CreateCycle();
+        Run(cycle, MaxSpeed, OneSecondFrames);
+        for (var frame = 0; frame < OneSecondFrames; frame++)
+        {
+            cycle.Advance(MaxSpeed, FrameSeconds);
+            // Exactly half a cycle apart means one knee is as bent as the other is relaxed, at every moment.
+            Assert.Equal(WalkCycle.MaxKneeBendRadians + WalkCycle.StanceKneeBendRadians, cycle.LeftKneeBend + cycle.RightKneeBend, Tolerance);
+        }
+    }
+
+    [Fact]
+    [Criterion("AC-ANM-07")]
+    public void Running_KneeBendsMoreWhileTheLegSwingsForward()
+    {
+        var cycle = CreateCycle();
+        Run(cycle, MaxSpeed, OneSecondFrames);
+        float forwardTotal = 0f, backwardTotal = 0f;
+        int forwardFrames = 0, backwardFrames = 0;
+        var previousSwing = cycle.LegSwing;
+        for (var frame = 0; frame < OneSecondFrames * 2; frame++)
+        {
+            cycle.Advance(MaxSpeed, FrameSeconds);
+            if (cycle.LegSwing > previousSwing) { forwardTotal += cycle.LeftKneeBend; forwardFrames++; }
+            else { backwardTotal += cycle.LeftKneeBend; backwardFrames++; }
+            previousSwing = cycle.LegSwing;
+        }
+        Assert.True(forwardTotal / forwardFrames > backwardTotal / backwardFrames);
+    }
+
+    [Fact]
+    [Criterion("AC-ANM-08")]
+    public void Running_HoldsElbowsBentAndSlowerSpeedBendsLess()
+    {
+        var fast = CreateCycle();
+        var slow = CreateCycle();
+        Run(fast, MaxSpeed, OneSecondFrames);
+        Run(slow, MaxSpeed / 4f, OneSecondFrames);
+        Assert.Equal(WalkCycle.RunElbowBendRadians, fast.ElbowBend, Tolerance);
+        Assert.InRange(slow.ElbowBend, Tolerance, fast.ElbowBend - Tolerance);
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using BloodyShooter.Features.Camera;
+using BloodyShooter.Tests;
 using Xunit;
 
 namespace BloodyShooter.Unit;
@@ -17,12 +18,14 @@ public class AimBlendTests
     }
 
     [Fact]
+    [Criterion("AC-CAM-02")]
     public void StartsAtHip()
     {
         Assert.Equal(0f, new AimBlend(BlendPerSecond).Value, Tolerance);
     }
 
     [Fact]
+    [Criterion("AC-CAM-02")]
     public void Aiming_ReachesFullAndStaysClamped()
     {
         var blend = new AimBlend(BlendPerSecond);
@@ -31,6 +34,7 @@ public class AimBlendTests
     }
 
     [Fact]
+    [Criterion("AC-CAM-02")]
     public void Releasing_ReturnsToHipAndStaysClamped()
     {
         var blend = new AimBlend(BlendPerSecond);
@@ -40,6 +44,7 @@ public class AimBlendTests
     }
 
     [Fact]
+    [Criterion("AC-CAM-02")]
     public void Aiming_BlendsGraduallyNotInstantly()
     {
         var blend = new AimBlend(BlendPerSecond);
@@ -51,6 +56,7 @@ public class AimBlendTests
     [InlineData(0f)]
     [InlineData(-1f)]
     [InlineData(float.NaN)]
+    [Criterion("AC-CAM-04")]
     public void Constructor_RejectsNonPositiveRate(float rate)
     {
         Assert.Throws<ArgumentException>(() => new AimBlend(rate));
@@ -59,6 +65,7 @@ public class AimBlendTests
     [Theory]
     [InlineData(-FrameSeconds)]
     [InlineData(float.NaN)]
+    [Criterion("AC-CAM-04")]
     public void Advance_RejectsInvalidDelta(float deltaSeconds)
     {
         Assert.Throws<ArgumentException>(() => new AimBlend(BlendPerSecond).Advance(true, deltaSeconds));

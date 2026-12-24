@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using BloodyShooter.Core;
+using BloodyShooter.Tests;
 using GdUnit4;
 using Godot;
 using static GdUnit4.Assertions;
@@ -18,6 +19,7 @@ public class PlayerMovementE2ETest
     private const float MinFovChange = 5f;
 
     [TestCase]
+    [Criterion("AC-PLR-01")]
     [RequireGodotRuntime]
     public async Task HoldingForward_MovesPlayerAwayFromSpawn()
     {
@@ -34,6 +36,7 @@ public class PlayerMovementE2ETest
     }
 
     [TestCase]
+    [Criterion("AC-PLR-02")]
     [RequireGodotRuntime]
     public async Task Jump_LiftsPlayerOffGround()
     {
@@ -49,6 +52,7 @@ public class PlayerMovementE2ETest
     }
 
     [TestCase]
+    [Criterion("AC-CAM-01")]
     [RequireGodotRuntime]
     public async Task Aiming_NarrowsCameraFieldOfView()
     {

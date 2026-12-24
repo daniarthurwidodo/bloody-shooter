@@ -1,5 +1,6 @@
 using System;
 using BloodyShooter.Features.Camera;
+using BloodyShooter.Tests;
 using Xunit;
 
 namespace BloodyShooter.Unit;
@@ -13,6 +14,7 @@ public class LookAnglesTests
     private static LookAngles CreateLook() => new(MinPitch, MaxPitch);
 
     [Fact]
+    [Criterion("AC-CAM-03")]
     public void Apply_PositiveX_TurnsYawNegative()
     {
         var look = CreateLook();
@@ -21,6 +23,7 @@ public class LookAnglesTests
     }
 
     [Fact]
+    [Criterion("AC-CAM-03")]
     public void Apply_NegativeY_RaisesPitch()
     {
         var look = CreateLook();
@@ -29,6 +32,7 @@ public class LookAnglesTests
     }
 
     [Fact]
+    [Criterion("AC-CAM-03")]
     public void Apply_ClampsPitchToMax()
     {
         var look = CreateLook();
@@ -37,6 +41,7 @@ public class LookAnglesTests
     }
 
     [Fact]
+    [Criterion("AC-CAM-03")]
     public void Apply_ClampsPitchToMin()
     {
         var look = CreateLook();
@@ -45,12 +50,14 @@ public class LookAnglesTests
     }
 
     [Fact]
+    [Criterion("AC-CAM-04")]
     public void Constructor_RejectsMinAboveMax()
     {
         Assert.Throws<ArgumentException>(() => new LookAngles(MaxPitch, MinPitch));
     }
 
     [Fact]
+    [Criterion("AC-CAM-04")]
     public void Apply_RejectsNonFiniteInput()
     {
         var look = CreateLook();

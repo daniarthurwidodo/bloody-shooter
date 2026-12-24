@@ -32,12 +32,15 @@ dotnet build                                   # compile C# (keep at 0 errors, 0
 dotnet test tests/unit                         # xUnit, pure logic, no Godot needed
 dotnet test BloodyShooter.csproj --settings tests/e2e/.runsettings   # e2e via GdUnit4Net, launches Godot
 $GODOT --headless --path . --quit-after 120    # smoke run; look for "ERROR" lines
-$GODOT --headless --editor --path . --quit-after 300 -- --run-godot-doctor   # scene validation, exit 1 on errors
+tools/run_doctor.sh                            # scene validation, exit 1 on errors (use this, not the raw Godot command, see memory.md)
+tools/check_criteria.sh                        # GDD acceptance criteria and test tags must match
+Blender --background --factory-startup --python tools/blender/build_character.py   # rebuild src/features/player/character.glb
+tools/play.sh --script tools/visual/capture_walk.gd -- /abs/folder   # side-view PNGs of the player running, to look at
 ```
 
 Run the game with `tools/play.sh` (main scene: `src/features/level/Level.tscn`). Use `tools/play.sh --editor` to open the editor after a fresh build.
 
-Before calling work done: build, unit tests, e2e, doctor and the smoke run must all pass.
+Before calling work done: build, unit tests, e2e, doctor, `tools/check_criteria.sh` and the smoke run must all pass. For anything you can see (models, animation, lighting), also look at it: capture frames and open the PNGs, because tests alone missed a limb-rotation bug that was obvious in one picture.
 
 ## Architecture: modular, feature-based
 
@@ -72,6 +75,10 @@ Rules:
 7. **New feature:** create `src/features/<name>/`, add script + scene there, instance it in `Level.tscn`, wire in `LevelRoot` only if needed.
 8. Class name must equal file name (Godot requirement). Avoid class names equal to a feature namespace (hence `PlayerController`, `LevelRoot`).
 
+## Acceptance criteria
+
+Every behavior worth protecting has a Given / When / Then row with an ID (`AC-<AREA>-<NN>`) in GDD section 14, plus how it is verified (`test:`, `script:` or `manual:`). Tests carry `[Criterion("AC-...")]` (from `tests/shared`), and `tools/check_criteria.sh` fails if the GDD and the tests disagree. For a new feature: add the rows first, write the failing tests, then implement. A test you have never seen fail proves little: break the code on purpose once and confirm the test catches it.
+
 ## Test-driven development
 
 For pure logic: write the test in `tests/unit` first, run it and see it fail, then implement, then see it pass. For behavior that needs the engine, add an e2e test in `tests/e2e` (use `ISceneRunner`, `[RequireGodotRuntime]`). Do not add tests for trivial one-liners.
@@ -79,6 +86,7 @@ For pure logic: write the test in `tests/unit` first, run it and see it fail, th
 ## Scene validation (Godot Doctor)
 
 - Scripts with tunable values implement `IValidatable` (`GetValidationConditions`). Use `Severity.Error` for conditions that must hold, otherwise they only warn and the CLI still passes.
+- Run Doctor with `tools/run_doctor.sh`. The raw headless-editor command crashes (SIGBUS) when `Level.tscn` was the open scene in the last editor session, so the script clears the saved open-scene list for the run and restores it. Quit any open editor first.
 - The suite `tools/godot_doctor/project_suite.tres` validates everything in `res://src`. Prefab `CameraRig.tscn` is excluded because its `Target` is set per instance in `Level.tscn`.
 - Do not edit `addons/godot_doctor`. Its update check is turned off in its settings resource.
 

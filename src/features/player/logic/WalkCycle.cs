@@ -6,6 +6,12 @@ public sealed class WalkCycle
 {
     private const float AmplitudeBlendPerSecond = 6f;
     private const float ArmToLegSwingRatio = 1f;
+    // The knee bends most just after toe-off, so its peak lags the leg passing under the body.
+    private const float KneePeakPhaseShiftRadians = 0.6f;
+
+    public const float StanceKneeBendRadians = 0.35f;
+    public const float MaxKneeBendRadians = 1.4f;
+    public const float RunElbowBendRadians = 1.4f;
 
     private readonly float _maxSwingRadians;
     private readonly float _strideRadiansPerMeter;
@@ -28,6 +34,18 @@ public sealed class WalkCycle
     public float Bounce => _amplitude * MathF.Abs(MathF.Cos(_phase));
 
     public float ArmSwing => -LegSwing * ArmToLegSwingRatio;
+
+    public float LeftKneeBend => KneeBend(0f);
+
+    public float RightKneeBend => KneeBend(MathF.PI);
+
+    public float ElbowBend => _amplitude * RunElbowBendRadians;
+
+    private float KneeBend(float phaseOffset)
+    {
+        var swingWeight = (1f + MathF.Cos(_phase + KneePeakPhaseShiftRadians + phaseOffset)) / 2f;
+        return _amplitude * (StanceKneeBendRadians + (MaxKneeBendRadians - StanceKneeBendRadians) * swingWeight);
+    }
 
     public void Advance(float speed, float deltaSeconds)
     {
